@@ -118,7 +118,7 @@ async function route(
   if (url.pathname === "/api/host/pairing") {
     if (!loopback) return send(res, 403, { error: "The pairing code is only shown on this computer." });
     if (post) hub.rotatePairing();
-    return send(res, 200, hub.pairingView());
+    return send(res, 200, hub.pairingView(url.searchParams.get("via") || undefined));
   }
 
   if (url.pathname === "/api/claude/hook" && post) {

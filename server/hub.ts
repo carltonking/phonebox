@@ -1,6 +1,6 @@
 import os from "node:os";
 import { claimPairing, hashToken, newToken, pairLink, startPairing, type PairingChallenge } from "../shared/pairing";
-import { filterLan } from "../shared/net";
+import { filterLan, isTailscale } from "../shared/net";
 import type { ActionResult, Agent, Snapshot, UsageProvider } from "../shared/types";
 import { ClaudeDesk } from "./claude-desk";
 import { Store } from "./store";
@@ -67,16 +67,33 @@ export class Hub {
 
   rotatePairing() {
     this.pairing = startPairing(this.now());
-    return this.pairingView();
+    return this.pairing;
   }
 
-  pairingView() {
+  /** Ways a phone can reach this computer. Tailscale first: it works at home and away. */
+  routes(): { kind: "tailscale" | "lan"; origin: string }[] {
+    const list = this.addresses();
+    const pick = (kind: "tailscale" | "lan") => list.filter((ip) => (kind === "tailscale") === isTailscale(ip)).map((ip) => ({ kind, origin: `http://${ip}:${this.port}` }));
+    const routes = [...pick("tailscale").slice(0, 1), ...pick("lan").slice(0, 1)];
+    return routes.length ? routes : [{ kind: "lan", origin: `http://127.0.0.1:${this.port}` }];
+  }
+
+  pairingView(via?: string) {
     if (!this.pairing || this.now() > this.pairing.expiresAt) this.rotatePairing();
     const current = this.pairing!;
     const host = os.hostname().split(".")[0];
-    const ip = this.addresses()[0] || "127.0.0.1";
-    const origin = `http://${ip}:${this.port}`;
-    return { code: current.code, check: current.check, expiresAt: current.expiresAt, url: pairLink(origin, current.code, host), host, origin };
+    const routes = this.routes();
+    const route = routes.find((item) => item.kind === via) || routes[0];
+    return {
+      code: current.code,
+      check: current.check,
+      expiresAt: current.expiresAt,
+      url: pairLink(route.origin, current.code, host),
+      host,
+      origin: route.origin,
+      via: route.kind,
+      routes,
+    };
   }
 
   claim(code: string, name: string) {

@@ -36,6 +36,16 @@ The installer builds the dashboard, adds Phonebox's hooks to `~/.claude/settings
 
 **Keep the screen on:** iOS closes the connection when the phone locks. For a desk dashboard, put the phone on a charger and set **Settings → Display & Brightness → Auto-Lock → Never**.
 
+### Use it from anywhere (Tailscale)
+
+Out of the box, the phone has to be on the same Wi-Fi as your computer. To use it anywhere, on any network including cellular, use [Tailscale](https://tailscale.com). It's a free private network between your own devices, and nothing is exposed to the public internet.
+
+1. Install Tailscale on your computer and your phone, and sign in to the same account on both.
+2. Restart Phonebox (`./install.sh --login`, or stop and rerun `npm start`). It finds the Tailscale address on its own.
+3. On your computer, open <http://127.0.0.1:8741>, tap the QR button, and choose **Anywhere · Tailscale**. Scan, pair, and add it to your Home Screen.
+
+A phone paired on the home Wi-Fi address needs pairing again for the Tailscale address, because each address is a separate site to the phone. Keep the Tailscale one: it works at home too. Don't expose the host with a public tunnel or port forwarding. It trusts requests that arrive from the computer itself, so a tunnel would bypass pairing.
+
 To pair another phone later, open <http://127.0.0.1:8741> on your computer and tap the QR button.
 
 ### Try it without agents

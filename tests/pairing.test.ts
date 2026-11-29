@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkCode, claimPairing, hashToken, pairLink, startPairing } from "../shared/pairing";
-import { isAllowedAddress, isLoopback } from "../shared/net";
+import { isAllowedAddress, isLoopback, isTailscale } from "../shared/net";
 
 describe("pairing", () => {
   it("accepts a code once and burns it after too many misses", () => {
@@ -53,5 +53,8 @@ describe("network guard", () => {
     }
     expect(isLoopback("::ffff:127.0.0.1")).toBe(true);
     expect(isLoopback("192.168.1.4")).toBe(false);
+    expect(isTailscale("100.114.43.92")).toBe(true);
+    expect(isTailscale("100.128.0.1")).toBe(false);
+    expect(isTailscale("192.168.1.4")).toBe(false);
   });
 });

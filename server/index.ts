@@ -31,10 +31,11 @@ const qr = await QRCode.toString(pairing.url, { type: "terminal", small: true })
 console.log("");
 console.log("  Phonebox · agent dashboard");
 console.log("  --------------------------");
-console.log(`  On this computer:  http://127.0.0.1:${actual}`);
-console.log(`  On your phone:     ${pairing.origin}`);
-console.log(`  Pairing code:      ${pairing.code}`);
-console.log(`  Check code:        ${pairing.check}`);
+const line = (label: string, value: string) => console.log(`  ${label.padEnd(22)}${value}`);
+line("On this computer:", `http://127.0.0.1:${actual}`);
+for (const route of pairing.routes) line(route.kind === "tailscale" ? "Anywhere (Tailscale):" : "Home Wi-Fi:", route.origin);
+line("Pairing code:", pairing.code);
+line("Check code:", pairing.check);
 console.log("");
 console.log(qr);
 console.log("  Scan with your phone's camera, tap Pair, then Share → Add to Home Screen.");

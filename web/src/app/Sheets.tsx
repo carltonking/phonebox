@@ -124,17 +124,19 @@ export function SettingsSheet({ snap, role, chime, onClose, onUnpaired, onPair }
   );
 }
 
-type Pairing = { code: string; check: string; url: string; origin: string; host: string; expiresAt: number };
+type Route = { kind: "tailscale" | "lan"; origin: string };
+type Pairing = { code: string; check: string; url: string; origin: string; host: string; expiresAt: number; via: Route["kind"]; routes: Route[] };
 type Device = { id: string; name: string; created: number };
 
 export function PairingSheet({ onClose }: { onClose: () => void }) {
   const [pairing, setPairing] = useState<Pairing | null>(null);
+  const [via, setVia] = useState<Route["kind"] | "">("");
   const [qr, setQr] = useState("");
   const [devices, setDevices] = useState<Device[]>([]);
   const now = useNow(1000);
 
-  async function load(rotate = false) {
-    const res = await fetch("/api/host/pairing", { method: rotate ? "POST" : "GET", credentials: "same-origin" });
+  async function load(rotate = false, route = via) {
+    const res = await fetch(`/api/host/pairing${route ? `?via=${route}` : ""}`, { method: rotate ? "POST" : "GET", credentials: "same-origin" });
     const body = (await res.json()) as Pairing;
     setPairing(body);
     setQr(await QRCode.toDataURL(body.url, { margin: 1, width: 360, color: { dark: "#0b0c0e", light: "#ffffff" } }));
@@ -160,6 +162,25 @@ export function PairingSheet({ onClose }: { onClose: () => void }) {
         <div className="pair-host">
           <div className="qr-wrap">{qr && <img src={qr} alt="Pairing QR code" />}</div>
           <div className="pair-steps">
+            {pairing.routes.length > 1 && (
+              <div className="segmented" role="radiogroup" aria-label="How your phone connects">
+                {pairing.routes.map((route) => (
+                  <button
+                    key={route.kind}
+                    role="radio"
+                    aria-checked={pairing.via === route.kind}
+                    className={pairing.via === route.kind ? "on" : ""}
+                    onClick={() => {
+                      setVia(route.kind);
+                      void load(false, route.kind);
+                    }}
+                  >
+                    {route.kind === "tailscale" ? "Anywhere · Tailscale" : "Home Wi-Fi only"}
+                  </button>
+                ))}
+              </div>
+            )}
+            {pairing.via === "tailscale" && <p className="small muted">Your phone needs the Tailscale app, signed in to the same account. Then this works on any network, including cellular.</p>}
             <ol>
               <li>Scan the code with your phone's camera and tap the link.</li>
               <li>Check that <strong className="mono">{pairing.check}</strong> appears on the phone, then tap <strong>Pair</strong>.</li>

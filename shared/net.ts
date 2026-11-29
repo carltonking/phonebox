@@ -20,6 +20,13 @@ export function isAllowedAddress(input: string | undefined | null): boolean {
   return false;
 }
 
+/** Tailscale hands out addresses in the CGNAT range 100.64.0.0/10. */
+export function isTailscale(input: string | undefined | null): boolean {
+  if (!input) return false;
+  const parts = input.trim().replace(/^::ffff:/, "").split(".").map(Number);
+  return parts.length === 4 && parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127;
+}
+
 export function isLoopback(input: string | undefined | null): boolean {
   if (!input) return false;
   const ip = input.trim().toLowerCase().replace(/^::ffff:/, "");
