@@ -4,7 +4,7 @@ import type { Selection } from "./Dashboard";
 import { ago, clock, statusText, statusTone, useNow } from "./format";
 import { serverNow } from "./store";
 
-export function AgentList({ snap, selection, onSelect }: { snap: Snapshot; selection: Selection; onSelect: (s: Selection) => void }) {
+export function AgentList({ snap, selection, onSelect, incoming, onIncoming }: { snap: Snapshot; selection: Selection; onSelect: (s: Selection) => void; incoming?: Pending | null; onIncoming?: () => void }) {
   const now = useNow();
   const pendingSessions = new Set(snap.pending.map((item) => item.sessionId));
   const active = snap.agents.filter((agent) => !pendingSessions.has(agent.sessionId) && agent.status === "working");
@@ -13,6 +13,11 @@ export function AgentList({ snap, selection, onSelect }: { snap: Snapshot; selec
 
   return (
     <aside className="list-pane" aria-label="Agents">
+      {incoming && (
+        <button className="incoming-strip" onClick={onIncoming}>
+          <span className="incoming-dot" aria-hidden /> <span className="clip">New from <strong>{incoming.agentName}</strong></span> <span className="incoming-view">View</span>
+        </button>
+      )}
       {snap.pending.length > 0 && (
         <Group title="Needs you" count={snap.pending.length} tone="attention">
           {snap.pending.map((item) => (

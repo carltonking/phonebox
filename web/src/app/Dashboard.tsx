@@ -25,8 +25,14 @@ export function Dashboard({ role, onUnpaired }: { role: "host" | "phone"; onUnpa
   // New requests jump to the front: select the oldest one when nothing urgent is already on screen.
   useEffect(() => {
     if (!snap) return;
+    const firstLoad = seen.current.size === 0;
     const fresh = snap.pending.filter((item) => !seen.current.has(item.id));
     for (const item of snap.pending) seen.current.add(item.id);
+    if (firstLoad) {
+      // Requests that were already waiting when the dashboard opened: just show the oldest.
+      if (snap.pending[0] && selection?.kind !== "pending") setSelection({ kind: "pending", id: snap.pending[0].id });
+      return;
+    }
     if (fresh.length) {
       chime.play();
       const showingPending = selection?.kind === "pending" && snap.pending.some((item) => item.id === selection.id);
@@ -131,7 +137,18 @@ export function Dashboard({ role, onUnpaired }: { role: "host" | "phone"; onUnpa
       </header>
 
       <div className="panes">
-        <AgentList snap={snap} selection={selection} onSelect={select} />
+        <AgentList
+          snap={snap}
+          selection={selection}
+          onSelect={select}
+          incoming={incoming}
+          onIncoming={() => {
+            if (!incoming) return;
+            setSheet(null);
+            select({ kind: "pending", id: incoming.id });
+            setIncoming(null);
+          }}
+        />
         <section className={`focus-pane ${link !== "live" ? "stale" : ""}`} aria-live="polite">
           <button className="back-btn" onClick={() => setDetailOpen(false)}>
             <ChevronLeft size={18} /> All agents
@@ -153,7 +170,7 @@ export function Dashboard({ role, onUnpaired }: { role: "host" | "phone"; onUnpa
 
       {incoming && (
         <button
-          className="incoming"
+          className="incoming incoming-kb"
           onClick={() => {
             setSheet(null);
             select({ kind: "pending", id: incoming.id });

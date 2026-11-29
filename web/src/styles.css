@@ -1920,3 +1920,122 @@ html.kb-open .req-actions .btn {
     padding: 0 14px;
   }
 }
+
+/* ───────────── Re-grade fixes ───────────── */
+
+/* Action bar must never push Approve off the edge. */
+.req-actions {
+  min-width: 0;
+}
+.req-actions .grow {
+  min-width: 0;
+}
+.req-actions .btn-approve {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  .session-btn {
+    margin-right: 6px;
+  }
+  .session-btn svg {
+    display: none;
+  }
+  .btn-approve {
+    min-width: 0;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .session-btn {
+    width: auto;
+    padding: 0 12px !important;
+  }
+  .session-btn .narrow-only {
+    display: inline;
+  }
+}
+
+/* Waiting requests stay pinned at the top of the list while you scroll. */
+.group.attention {
+  position: sticky;
+  top: -6px;
+  z-index: 2;
+  background: var(--panel);
+  margin: -6px -6px 0;
+  padding: 6px 6px 4px;
+  max-height: 70%;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+/* New-request strip lives at the top of the list; a floating copy appears only while typing. */
+.incoming-strip {
+  position: sticky;
+  top: -6px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 6px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-md);
+  background: var(--attention);
+  color: #1a1000;
+  font-size: 13.5px;
+  text-align: left;
+  animation: rise 0.2s ease-out;
+}
+.incoming-strip .clip {
+  flex: 1;
+}
+.incoming-kb {
+  display: none !important;
+}
+html.kb-open .incoming-kb {
+  display: inline-flex !important;
+  top: 4px;
+  min-height: 30px;
+  font-size: 13px;
+}
+
+/* Countdown beside the actions, only while the keyboard hides the header. */
+.kb-timer {
+  display: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.kb-timer.urgent {
+  color: var(--danger);
+}
+html.kb-open .kb-timer {
+  display: inline;
+}
+html.kb-open .req-actions .muted.small {
+  display: none;
+}
+
+/* Arming: the actions fade in over the 700ms they ignore taps. */
+.req-actions.arming .btn {
+  opacity: 0.55;
+}
+.req-actions .btn {
+  transition: opacity 0.7s ease, transform 0.08s ease, background-color 0.15s ease;
+}
+
+/* Usage sheet: one column, compact rings, and room above the fade. */
+.usage-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet-body {
+  padding-bottom: 32px;
+}
+.windows {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.usage-card {
+  gap: 10px;
+  padding: 12px 14px;
+}

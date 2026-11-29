@@ -53,6 +53,13 @@ function RequestHeader({ item, total }: { item: Pending; total: number }) {
  * Buttons start "arming" for a moment after a request appears, so a double-tap meant for the
  * previous request can't approve this one unseen. They also stay disabled while offline.
  */
+/** The countdown, repeated beside the actions so it stays visible when the keyboard hides the header. */
+function KbTimer({ item }: { item: Pending }) {
+  useNow(1000);
+  const left = Math.max(0, (item.expiresAt - serverNow()) / 1000);
+  return <span className={`kb-timer mono ${left < 30 ? "urgent" : ""}`}>{clock(left)}</span>;
+}
+
 function useBusy() {
   const [busy, setBusy] = useState<string | null>("arming");
   const { link } = useStore();
@@ -105,12 +112,13 @@ function PermissionView({ item, run, total }: { item: Pending; run: Run; total: 
           />
         </div>
       )}
-      <footer className="req-actions">
+      <footer className={`req-actions ${busy === "arming" ? "arming" : ""}`}>
+        <KbTimer item={item} />
         <button className="btn btn-danger" disabled={!!busy && busy !== "arming"} onClick={wrap("deny", () => answer("deny"))}>
           <X size={17} /> Deny
         </button>
-        <button className={`btn btn-ghost ${noteOpen ? "on" : ""}`} aria-pressed={noteOpen} aria-label="Give a reason" onClick={() => setNoteOpen((v) => !v)}>
-          <MessageSquareText size={16} /> <span className="reason-text">Reason</span>
+        <button className={`btn btn-ghost icon-only ${noteOpen ? "on" : ""}`} aria-pressed={noteOpen} aria-label="Add a reason" title="Add a reason" onClick={() => setNoteOpen((v) => !v)}>
+          <MessageSquareText size={17} />
         </button>
         <span className="grow" />
         {canAlways && (
@@ -243,7 +251,8 @@ function QuestionView({ item, run, total }: { item: Pending; run: Run; total: nu
           </fieldset>
         ))}
       </div>
-      <footer className="req-actions">
+      <footer className={`req-actions ${busy === "arming" ? "arming" : ""}`}>
+        <KbTimer item={item} />
         <button className="btn btn-ghost" disabled={!!busy && busy !== "arming"} onClick={wrap("skip", () => run("claude.answer", { id: item.id, behavior: "deny", text: "The user skipped this question from their phone. Continue with your best judgment, or ask again later." }, "Skipped"))}>
           Skip
         </button>
@@ -273,7 +282,8 @@ function PlanView({ item, run, total }: { item: Pending; run: Run; total: number
           <input autoFocus value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="What should change?" aria-label="Plan feedback" enterKeyHint="send" />
         </div>
       )}
-      <footer className="req-actions">
+      <footer className={`req-actions ${busy === "arming" ? "arming" : ""}`}>
+        <KbTimer item={item} />
         {revising ? (
           <>
             <button className="btn btn-ghost" onClick={() => setRevising(false)}>Cancel</button>

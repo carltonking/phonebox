@@ -37,7 +37,7 @@ function MiniMeter({ window }: { window: UsageWindow }) {
 export function UsageSheet({ snap, onClose }: { snap: Snapshot; onClose: () => void }) {
   const now = useNow(15_000);
   return (
-    <Sheet title="Plan usage" onClose={onClose} wide>
+    <Sheet title="Plan usage" onClose={onClose}>
       <div className="usage-grid">
         {snap.usage.map((provider) => (
           <section className="usage-card" key={provider.id}>
