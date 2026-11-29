@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.phonebox-dev/
+*.log
+.DS_Store
+coverage/
+.env*
