@@ -134,8 +134,9 @@ export function mergeClaudeSettings(settings: SettingsFile, command: string, sta
     }
     next.hooks = { ...next.hooks, [spec.event]: groups };
   }
+  // Install ours, or repoint an older copy of ours (for example after the folder moved).
   const current = settings.statusLine?.command || "";
-  if (!current.includes(STATUSLINE_MARKER)) {
+  if (current !== statusCommand) {
     next.statusLine = { ...(settings.statusLine || {}), type: "command", command: statusCommand };
   }
   return next;

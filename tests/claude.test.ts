@@ -46,6 +46,14 @@ describe("claude hook merge", () => {
     expect(next.hooks?.PermissionRequest?.[0].hooks?.[0].timeout).toBe(330);
   });
 
+  it("repoints hooks and the status line when the project folder moved", () => {
+    const oldHook = `'/usr/local/bin/node' '/Users/me/old/scripts/claude-hook.mjs'`;
+    const oldStatus = `'/usr/local/bin/node' '/Users/me/old/scripts/claude-statusline.mjs'`;
+    const moved = mergeClaudeSettings({ hooks: { Stop: [{ hooks: [{ type: "command", command: oldHook }] }] }, statusLine: { type: "command", command: oldStatus } }, command, status);
+    expect(moved.hooks?.Stop?.[0].hooks?.[0].command).toBe(command);
+    expect(moved.statusLine?.command).toBe(status);
+  });
+
   it("removes only Phonebox hooks", () => {
     const merged = mergeClaudeSettings(notch, command, status);
     const removed = removePhoneboxHooks(merged, null);
