@@ -2039,3 +2039,49 @@ html.kb-open .req-actions .muted.small {
   gap: 10px;
   padding: 12px 14px;
 }
+
+/* ───────────── Final review fixes ───────────── */
+
+/* One scroll area for the list; only the "Needs you" header stays pinned. */
+.group.attention {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+.group.attention h3 {
+  position: sticky;
+  top: -6px;
+  z-index: 3;
+  background: var(--panel);
+}
+.incoming-strip {
+  top: 28px;
+}
+.row.pending.fresh {
+  animation: fresh-pulse 1s ease-in-out 2;
+}
+@keyframes fresh-pulse {
+  50% {
+    box-shadow: inset 0 0 0 2px var(--attention);
+  }
+}
+
+/* Every sheet uses the same filled close button. */
+.sheet-head .icon-btn {
+  background: var(--panel-3);
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .req-actions .btn.icon-only svg {
+    display: inline;
+  }
+  .req-actions .btn.icon-only {
+    width: 40px;
+  }
+  .req-actions .btn-approve {
+    padding: 0 14px;
+  }
+}

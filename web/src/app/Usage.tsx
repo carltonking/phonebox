@@ -107,9 +107,10 @@ function Ring({ window, now }: { window: UsageWindow; now: number }) {
       <div className="ring-text">
         <span className="ring-label">{window.label === "5h" ? "5-hour window" : window.label === "Week" ? "Weekly" : window.label}</span>
         {window.resetsAt && (
-          <span className="muted small">
-            Resets in {until(window.resetsAt, now)} · {resetLabel(window.resetsAt, now)}
-          </span>
+          <>
+            <span className="muted small">Resets in {until(window.resetsAt, now)}</span>
+            <span className="muted small">{resetLabel(window.resetsAt, now)}</span>
+          </>
         )}
       </div>
     </div>

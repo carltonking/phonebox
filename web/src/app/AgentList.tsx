@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Bot, MessageCircleQuestion, ShieldAlert, ClipboardList, TerminalSquare } from "lucide-react";
 import type { Agent, Pending, Snapshot } from "@shared/types";
 import type { Selection } from "./Dashboard";
@@ -13,15 +14,21 @@ export function AgentList({ snap, selection, onSelect, incoming, onIncoming }: {
 
   return (
     <aside className="list-pane" aria-label="Agents">
-      {incoming && (
-        <button className="incoming-strip" onClick={onIncoming}>
-          <span className="incoming-dot" aria-hidden /> <span className="clip">New from <strong>{incoming.agentName}</strong></span> <span className="incoming-view">View</span>
-        </button>
-      )}
       {snap.pending.length > 0 && (
-        <Group title="Needs you" count={snap.pending.length} tone="attention">
+        <Group
+          title="Needs you"
+          count={snap.pending.length}
+          tone="attention"
+          banner={
+            incoming && (
+              <button className="incoming-strip" onClick={onIncoming}>
+                <span className="incoming-dot" aria-hidden /> <span className="clip">New from <strong>{incoming.agentName}</strong></span> <span className="incoming-view">View</span>
+              </button>
+            )
+          }
+        >
           {snap.pending.map((item) => (
-            <PendingRow key={item.id} item={item} now={serverNow()} active={selection?.kind === "pending" && selection.id === item.id} onSelect={() => onSelect({ kind: "pending", id: item.id })} />
+            <PendingRow key={item.id} item={item} fresh={incoming?.id === item.id} now={serverNow()} active={selection?.kind === "pending" && selection.id === item.id} onSelect={() => onSelect({ kind: "pending", id: item.id })} />
           ))}
         </Group>
       )}
@@ -50,12 +57,13 @@ export function AgentList({ snap, selection, onSelect, incoming, onIncoming }: {
   );
 }
 
-function Group({ title, count, tone, children }: { title: string; count: number; tone?: "attention"; children: React.ReactNode }) {
+function Group({ title, count, tone, banner, children }: { title: string; count: number; tone?: "attention"; banner?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className={`group ${tone || ""}`}>
       <h3>
         {title} <span className="count">{count}</span>
       </h3>
+      {banner}
       <ul role="list">{children}</ul>
     </div>
   );
@@ -74,12 +82,17 @@ export function kindLabel(item: Pending): string {
   return item.toolName;
 }
 
-function PendingRow({ item, now, active, onSelect }: { item: Pending; now: number; active: boolean; onSelect: () => void }) {
+function PendingRow({ item, now, active, fresh, onSelect }: { item: Pending; now: number; active: boolean; fresh?: boolean; onSelect: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  // A request announced by the "New from" strip scrolls into view and pulses, so the strip never points at nothing.
+  useEffect(() => {
+    if (fresh) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [fresh]);
   const left = (item.expiresAt - now) / 1000;
   const total = (item.expiresAt - item.createdAt) / 1000;
   return (
     <li>
-      <button className={`row pending ${active ? "active" : ""}`} onClick={onSelect} aria-current={active}>
+      <button ref={ref} className={`row pending ${active ? "active" : ""} ${fresh ? "fresh" : ""}`} onClick={onSelect} aria-current={active}>
         <span className="row-icon attention">{toolIcon(item.toolName)}</span>
         <span className="row-main">
           <span className="row-title"><span className="clip">{item.agentName}</span></span>
